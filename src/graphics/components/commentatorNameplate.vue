@@ -16,50 +16,76 @@ const sns: SNS = {
   youtube: 3,
 };
 
+interface IfAdjustFontSizeOption {
+  // フォントサイズの最大値
+  max: number;
+  // フォントサイズの最小値
+  min: number;
+  // フォントサイズの最大値になる文字数
+  base: number;
+}
+
+const adjustFontSize = (text: string, { max, min, base }: IfAdjustFontSizeOption): number => {
+  const textLength = text.length;
+
+  // 基準の文字数に達しない場合は常に最大フォントサイズ
+  if (textLength <= base) return max;
+
+  // フォントサイズを可変
+  const ratio = max / base;
+  const diff = Math.ceil(textLength * ratio);
+
+  // どちらか大きい方
+  return Math.max(min, max - (diff - max));
+};
+
+const NameFS = ref<number>(0);
+const TwitchFS = ref<number>(0);
+const TwitterFS = ref<number>(0);
+const YoutubeFS = ref<number>(0);
 const stringArray: (string | undefined)[] = [];
 const commentator = ref(stringArray);
 
 let isShow: Ref<number> = ref(0);
 
 let timerId = setInterval(() => {
+  if (name.value == '-') {
+    return;
+  }
 
-    if (name.value == '-') {
-      return;
-    }
+  if (twitch.value == '' && twitter.value == '' && youtube.value == '') {
+    isShow.value = 0;
+    clearInterval(timerId);
+    return;
+  }
 
-    if (twitch.value =='' && twitter.value =='' && youtube.value =='') {
-      isShow.value = 0;
-      clearInterval(timerId);
-      return;
-    }
-
-    switch (isShow.value) {
-      case sns.name:
-        if (twitch.value == '') {
-          isShow.value = 2;
-        }
-        isShow.value++;
-        break;
-      case sns.twitch:
-        if (twitter.value == '') {
-          isShow.value = 3;
-        }
-        isShow.value++;
-        break;
-      case sns.twitter:
-        if (youtube.value == '') {
-          isShow.value = 0;
-        } else {
-          isShow.value++;
-        }
-        break;
-      case sns.youtube:
+  switch (isShow.value) {
+    case sns.name:
+      if (twitch.value == '') {
+        isShow.value = 2;
+      }
+      isShow.value++;
+      break;
+    case sns.twitch:
+      if (twitter.value == '') {
+        isShow.value = 3;
+      }
+      isShow.value++;
+      break;
+    case sns.twitter:
+      if (youtube.value == '') {
         isShow.value = 0;
-        break;
-      default:
+      } else {
         isShow.value++;
-    }
-  }, 30000);
+      }
+      break;
+    case sns.youtube:
+      isShow.value = 0;
+      break;
+    default:
+      isShow.value++;
+  }
+}, 30000);
 //30000 = 30秒
 
 const props = defineProps<Props>();
@@ -71,7 +97,11 @@ const name = computed(() => {
     return '';
   }
   commentator.value.push(
-    runDataActiveRun?.data.teams[props.index].players[props.index2].customData.commentator_name
+    runDataActiveRun?.data.teams[props.index].players[props.index2].customData.commentator_name,
+  );
+  NameFS.value = adjustFontSize(
+    runDataActiveRun?.data.teams[props.index].players[0].customData.commentator_name,
+    { max: 34, min: 24, base: 10 },
   );
   return runDataActiveRun?.data.teams[props.index].players[props.index2].customData
     .commentator_name;
@@ -87,7 +117,11 @@ const twitch = computed(() => {
     return '';
   }
   commentator.value.push(
-    runDataActiveRun?.data.teams[props.index].players[props.index2].customData.commentator_twitch
+    runDataActiveRun?.data.teams[props.index].players[props.index2].customData.commentator_twitch,
+  );
+  TwitchFS.value = adjustFontSize(
+    runDataActiveRun?.data.teams[props.index].players[0].customData.commentator_twitch,
+    { max: 28, min: 24, base: 12 },
   );
   return runDataActiveRun?.data.teams[props.index].players[props.index2].customData
     .commentator_twitch;
@@ -103,7 +137,11 @@ const twitter = computed(() => {
     return '';
   }
   commentator.value.push(
-    runDataActiveRun?.data.teams[props.index].players[props.index2].customData.commentator_twitter
+    runDataActiveRun?.data.teams[props.index].players[props.index2].customData.commentator_twitter,
+  );
+  TwitterFS.value = adjustFontSize(
+    runDataActiveRun?.data.teams[props.index].players[0].customData.commentator_twitter,
+    { max: 28, min: 24, base: 12 },
   );
   return runDataActiveRun?.data.teams[props.index].players[props.index2].customData
     .commentator_twitter;
@@ -119,7 +157,11 @@ const youtube = computed(() => {
     return '';
   }
   commentator.value.push(
-    runDataActiveRun?.data.teams[props.index].players[props.index2].customData.commentator_youtube
+    runDataActiveRun?.data.teams[props.index].players[props.index2].customData.commentator_youtube,
+  );
+  YoutubeFS.value = adjustFontSize(
+    runDataActiveRun?.data.teams[props.index].players[0].customData.commentator_youtube,
+    { max: 28, min: 24, base: 12 },
   );
   return runDataActiveRun?.data.teams[props.index].players[props.index2].customData
     .commentator_youtube;
@@ -140,6 +182,7 @@ const youtube = computed(() => {
         v-else-if="sns.twitch === isShow && commentator.includes(twitch)"
         key="twitch"
         class="sns"
+        :style="{ fontSize: TwitchFS + 'px' }"
       >
         <span class="twitch_icon">
           <img src="../images/icon/twitch.png" />
@@ -150,6 +193,7 @@ const youtube = computed(() => {
         v-else-if="sns.twitter === isShow && commentator.includes(twitter)"
         key="twitter"
         class="sns"
+        :style="{ fontSize: TwitterFS + 'px' }"
       >
         <span class="twitter_icon">
           <img src="../images/icon/twitter.png" />
@@ -160,6 +204,7 @@ const youtube = computed(() => {
         v-else-if="sns.youtube === isShow && commentator.includes(youtube)"
         key="youtube"
         class="sns"
+        :style="{ fontSize: YoutubeFS + 'px' }"
       >
         <span class="youtube_icon">
           <img src="../images/icon/youtube.png" />

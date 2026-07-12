@@ -95,14 +95,16 @@ player
 .player1 .player_name {
   display: flex;
   align-items: center;
-  justify-content: center;
+  /* justify-content: center; */
+  justify-content: left;
   position: absolute;
-  width: 330px;
+  width: 320px;
   height: 80px;
-  left: 165px;
+  left: 185px;
   top: 440px;
-  font-size: 33.0px;
+  font-size: 40px;
   font-family: 'RoundedBold';
+  /* border: 1px solid #000000; */
 }
 
 .player1.clear .player_time {
@@ -112,11 +114,12 @@ player
 .player1 .sns {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: left;
+  /* justify-content: center; */
   position: absolute;
-  width: 330px;
+  width: 320px;
   height: 80px;
-  left: 165px;
+  left: 185px;
   top: 440px;
   font-size: 34px;
   font-family: 'RoundedBold';
@@ -141,7 +144,7 @@ player
   margin-right: 15px;
   width: 35px;
   height: 35px;
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 
 .youtube_icon > img {
@@ -149,7 +152,7 @@ player
   margin-right: 15px;
   width: 38px;
   height: 38px;
-  transform: translateY(-4px);
+  transform: translateY(-1px);
 }
 
 /*--------------------------------------------------
