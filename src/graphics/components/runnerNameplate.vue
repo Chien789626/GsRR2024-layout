@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useReplicant } from 'nodecg-vue-composable';
-import { computed, ComputedRef, onUpdated, Ref, ref } from 'vue';
+import { computed, Ref, ref, watch } from 'vue';
 import { RunDataActiveRun, Timer } from '@GsRR2024-layouts/types/schemas/speedcontrol';
 import { SNS } from '@GsRR2024-layouts/types/schemas/Sns';
 import * as util from '../util/format';
@@ -48,49 +48,59 @@ const stringArray: (string | undefined)[] = [];
 const player = ref(stringArray);
 let isShow: Ref<number> = ref(0);
 
-let timerId = setInterval(() => {
-  if (name.value == '-') {
-    return;
-  }
+let timerID: ReturnType<typeof setInterval>;
 
-  if (twitch.value == '' && twitter.value == '' && youtube.value == '') {
-    isShow.value = 0;
-    clearInterval(timerId);
-    return;
-  }
+let startTimer = () => {
+  clearInterval(timerID);
 
-  switch (isShow.value) {
-    case sns.name:
-      if (twitch.value == '') {
-        isShow.value = 2;
-      }
-      isShow.value++;
-      break;
-    case sns.twitch:
-      if (twitter.value == '' && youtube.value == '') {
-        isShow.value = 0;
-      } else if (twitter.value == '') {
-        isShow.value = 3;
-      } else {
-        isShow.value++;
-      }
-      break;
-    case sns.twitter:
-      if (youtube.value == '') {
-        isShow.value = 0;
-      } else {
-        isShow.value++;
-      }
-      break;
-    case sns.youtube:
+  isShow.value = 0;
+
+  timerID = setInterval(() => {
+    if (name.value == '-') {
+      return;
+    }
+
+    if (twitch.value == '' && twitter.value == '' && youtube.value == '') {
       isShow.value = 0;
-      break;
-    default:
-      isShow.value++;
-  }
-}, 5000);
-//5000 = 5秒
-//30000
+      clearInterval(timerID);
+      return;
+    }
+
+    switch (isShow.value) {
+      case sns.name:
+        if (twitch.value !== '') {
+          isShow.value++;
+        } else if (twitter.value !== '') {
+          isShow.value = 2;
+        } else if (youtube.value !== '') {
+          isShow.value = 3;
+        }
+        break;
+      case sns.twitch:
+        if (twitter.value !== '') {
+          isShow.value++;
+        } else if (youtube.value !== '') {
+          isShow.value = 3;
+        } else {
+          isShow.value = 0;
+        }
+        break;
+      case sns.twitter:
+        if (youtube.value !== '') {
+          isShow.value = 3;
+        } else {
+          isShow.value = 0;
+        }
+        break;
+      case sns.youtube:
+        isShow.value = 0;
+        break;
+      default:
+        isShow.value++;
+    }
+  }, 30000);
+  //30000 = 30秒
+};
 
 const props = defineProps<Props>();
 const runDataActiveRun = useReplicant<RunDataActiveRun>('runDataActiveRun', 'nodecg-speedcontrol');
@@ -100,12 +110,6 @@ const name = computed(() => {
   if (!runDataActiveRun?.data || !runDataActiveRun?.data.teams[props.index]) {
     return '';
   }
-  player.value.push(runDataActiveRun?.data.teams[props.index].players[0].name);
-  NameFS.value = adjustFontSize(runDataActiveRun?.data.teams[props.index].players[0].name || '', {
-    max: 40,
-    min: 32,
-    base: 10,
-  });
   return runDataActiveRun?.data.teams[props.index].players[0].name;
 });
 
@@ -116,11 +120,11 @@ const twitch = computed(() => {
   if (!runDataActiveRun?.data.teams[props.index].players[0].social.twitch) {
     return '';
   }
-  player.value.push(runDataActiveRun?.data.teams[props.index].players[0].social.twitch);
-  TwitchFS.value = adjustFontSize(
-    runDataActiveRun?.data.teams[props.index].players[0].social.twitch || '',
-    { max: 34, min: 24, base: 12 },
-  );
+  // player.value.push(runDataActiveRun?.data.teams[props.index].players[0].social.twitch);
+  // TwitchFS.value = adjustFontSize(
+  //   runDataActiveRun?.data.teams[props.index].players[0].social.twitch || '',
+  //   { max: 36, min: 28, base: 10 },
+  // );
   return runDataActiveRun?.data.teams[props.index].players[0].social.twitch;
 });
 
@@ -131,11 +135,11 @@ const twitter = computed(() => {
   if (!runDataActiveRun?.data.teams[props.index].players[0].customData.player_twitter) {
     return '';
   }
-  player.value.push(runDataActiveRun?.data.teams[props.index].players[0].customData.player_twitter);
-  TwitterFS.value = adjustFontSize(
-    runDataActiveRun?.data.teams[props.index].players[0].customData.player_twitter || '',
-    { max: 34, min: 24, base: 12 },
-  );
+  // player.value.push(runDataActiveRun?.data.teams[props.index].players[0].customData.player_twitter);
+  // TwitterFS.value = adjustFontSize(
+  //   runDataActiveRun?.data.teams[props.index].players[0].customData.player_twitter || '',
+  //   { max: 36, min: 28, base: 10 },
+  // );
   return runDataActiveRun?.data.teams[props.index].players[0].customData.player_twitter;
 });
 
@@ -146,11 +150,11 @@ const youtube = computed(() => {
   if (!runDataActiveRun?.data.teams[props.index].players[0].customData.player_youtube) {
     return '';
   }
-  player.value.push(runDataActiveRun?.data.teams[props.index].players[0].customData.player_youtube);
-  YoutubeFS.value = adjustFontSize(
-    runDataActiveRun?.data.teams[props.index].players[0].customData.player_youtube || '',
-    { max: 34, min: 24, base: 12 },
-  );
+  // player.value.push(runDataActiveRun?.data.teams[props.index].players[0].customData.player_youtube);
+  // YoutubeFS.value = adjustFontSize(
+  //   runDataActiveRun?.data.teams[props.index].players[0].customData.player_youtube || '',
+  //   { max: 36, min: 28, base: 10 },
+  // );
   return runDataActiveRun?.data.teams[props.index].players[0].customData.player_youtube;
 });
 
@@ -170,6 +174,41 @@ const finishTime = computed(() => {
     return util.formatSeconds(Math.trunc(finish.milliseconds / 1000));
   }
   return '';
+});
+
+watch(name, (newValue: string) => {
+  if (!newValue) return;
+
+  player.value.push(name.value);
+  player.value.push(twitch.value);
+  player.value.push(twitter.value);
+  player.value.push(youtube.value);
+
+  NameFS.value = adjustFontSize(name.value || '', {
+    max: 40,
+    min: 28,
+    base: 9,
+  });
+
+  TwitchFS.value = adjustFontSize(twitch.value || '', {
+    max: 36,
+    min: 28,
+    base: 9,
+  });
+
+  TwitterFS.value = adjustFontSize(twitter.value || '', {
+    max: 36,
+    min: 28,
+    base: 9,
+  });
+
+  YoutubeFS.value = adjustFontSize(youtube.value || '', {
+    max: 36,
+    min: 28,
+    base: 9,
+  });
+
+  startTimer();
 });
 </script>
 

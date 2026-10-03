@@ -63,9 +63,9 @@ gameinfo
   align-items: center;
   justify-content: center;
   position: absolute;
-  width: 1050px;
+  width: 1030px;
   height: 78px;
-  left: 75px;
+  left: 85px;
   top: 900px;
 }
 
@@ -80,11 +80,11 @@ gameinfo
   align-items: center;
   justify-content: center;
   position: absolute;
-  width: 450px;
+  width: 420px;
   height: 78px;
-  left: 1140px;
+  left: 1155px;
   top: 900px;
-  font-size: 28px;
+  font-size: 30px;
   font-family: 'RoundedMedium';
 }
 
@@ -121,7 +121,7 @@ player
   height: 80px;
   left: 185px;
   top: 440px;
-  font-size: 34px;
+  font-size: 36px;
   font-family: 'RoundedBold';
 }
 
@@ -162,25 +162,25 @@ Commentator
 .commentator1 .commentator_name {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: left;
   position: absolute;
-  width: 330px;
+  width: 320px;
   height: 80px;
-  left: 165px;
+  left: 185px;
   top: 545px;
-  font-size: 33px;
+  font-size: 40px;
   font-family: 'RoundedBold';
 }
 
 .commentator1 .sns {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: left;
   position: absolute;
-  width: 330px;
+  width: 320px;
   height: 80px;
-  left: 165px;
+  left: 185px;
   top: 545px;
-  font-size: 34px;
+  font-size: 36px;
   font-family: 'RoundedBold';
 }
